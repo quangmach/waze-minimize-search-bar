@@ -17,6 +17,27 @@ public final class SearchSheet {
     private static WeakReference<Object> collector = new WeakReference<>(null);
     private static final long TIMEOUT_MS = 10000;
     private static boolean down;
+    private static boolean startupPending;
+    private static boolean startupScheduled;
+    private static int startupAttempts;
+    private static final Runnable STARTUP_COLLAPSE = new Runnable() {
+        @Override public void run() {
+            if (!startupPending || down) return;
+            Object item = collector.get();
+            if (item != null) {
+                try {
+                    Object state = sheet(item);
+                    Object current = state.getClass().getMethod("i").invoke(state);
+                    if (current instanceof Enum) {
+                        String name = ((Enum<?>) current).name();
+                        if ("PartiallyExpanded".equals(name) || "Expanded".equals(name)) emit(item);
+                    }
+                } catch (Throwable e) { Log.w("WazeSearchPatch", "Startup collapse failed", e); }
+            }
+            if (++startupAttempts < 8) HANDLER.postDelayed(this, 500);
+            else startupPending = false;
+        }
+    };
     private static final Runnable AUTO_HIDE = () -> {
         Object item = collector.get();
         if (item == null || down) return;
@@ -24,14 +45,18 @@ public final class SearchSheet {
             Object state = sheet(item);
             Object settled = state.getClass().getMethod("h").invoke(state);
             if (!(settled instanceof Enum) || "Hidden".equals(((Enum<?>) settled).name())) return;
-            Method emit = null;
-            for (Method m : item.getClass().getDeclaredMethods())
-                if (m.getName().equals("emit") && m.getParameterCount() == 2) { emit = m; break; }
-            if (emit == null) throw new NoSuchMethodException("emit");
-            emit.setAccessible(true);
-            emit.invoke(item, null, null);
+            emit(item);
         } catch (Throwable e) { Log.w("WazeSearchPatch", "Auto-hide failed", e); }
     };
+
+    private static void emit(Object item) throws Exception {
+        Method emit = null;
+        for (Method m : item.getClass().getDeclaredMethods())
+            if (m.getName().equals("emit") && m.getParameterCount() == 2) { emit = m; break; }
+        if (emit == null) throw new NoSuchMethodException("emit");
+        emit.setAccessible(true);
+        emit.invoke(item, null, null);
+    }
 
     private static Object field(Object object, String name) throws Exception {
         Field field = object.getClass().getDeclaredField(name);
@@ -53,6 +78,10 @@ public final class SearchSheet {
             try { id = field(item, "$cid"); } catch (NoSuchFieldException ignored) { id = field(item, "c"); }
             if (((Integer) id) != 1) return;
             collector = new WeakReference<>(item);
+            if (startupPending && !startupScheduled) {
+                startupScheduled = true;
+                HANDLER.postDelayed(STARTUP_COLLAPSE, 500);
+            }
             schedule();
         } catch (Throwable e) { Log.w("WazeSearchPatch", "Registration failed", e); }
     }
@@ -72,6 +101,14 @@ public final class SearchSheet {
     }
     public static void install(Activity activity) {
         try {
+            HANDLER.removeCallbacks(STARTUP_COLLAPSE);
+            startupPending = true;
+            startupScheduled = false;
+            startupAttempts = 0;
+            if (collector.get() != null) {
+                startupScheduled = true;
+                HANDLER.postDelayed(STARTUP_COLLAPSE, 500);
+            }
             Window window = activity.getWindow();
             Window.Callback original = window.getCallback();
             if (original == null || Proxy.isProxyClass(original.getClass())) return;
@@ -79,7 +116,7 @@ public final class SearchSheet {
                 Window.Callback.class.getClassLoader(), new Class<?>[]{Window.Callback.class}, (proxy, method, args) -> {
                     if ("dispatchTouchEvent".equals(method.getName()) && args != null && args[0] instanceof MotionEvent) {
                         int action = ((MotionEvent) args[0]).getActionMasked();
-                        if (action == MotionEvent.ACTION_DOWN) { down = true; HANDLER.removeCallbacks(AUTO_HIDE); }
+                        if (action == MotionEvent.ACTION_DOWN) { down = true; startupPending = false; HANDLER.removeCallbacks(STARTUP_COLLAPSE); HANDLER.removeCallbacks(AUTO_HIDE); }
                         else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) { down = false; schedule(); }
                     }
                     try { return method.invoke(original, args); }
