@@ -20,7 +20,7 @@ In Morphe Manager, open **Sources**, add a source, and enter:
 
 Select the **Waze Minimize Search Bar** patch. Supported builds are Waze Mod `com.chisadin.wazemod` 5.24.5.0 and original Waze `com.waze` 5.24.5.0, 5.27.5.0 and 5.28.5.0. Original Waze support is experimental. Other versions may require a new profile.
 
-Waze 5.28.5.0 patch application has been checked, but the search, speedometer and widget behavior has not yet been tested on that version on a device. The Android Auto phone-map patch does not yet support 5.28.5.0.
+Waze 5.28.5.0 patch application has been checked, but behavior has not yet been tested on that version on a device.
 
 The bundle was applied to all three target APKs and its resulting bytecode was inspected. The tap, timeout and touch behavior have not yet been tested on a phone. Re-signing with a different key may require uninstalling an existing installation and can remove its data.
 
@@ -34,4 +34,4 @@ Use JDK 21, the Android SDK, and Morphe's Gradle dependencies. Run `./gradlew bu
 
 Based on Morphe's patches template. Licensed under GPL-3.0; see LICENSE and NOTICE.
 
-**Remove Car mode when Waze inactive on Android Auto** keeps the phone map and shared destinations on the phone while another app is visible on Android Auto. Shared destinations open on the display where the Waze map is already running. The patch also centers the landscape phone map horizontally and raises the vehicle arrow. This optional experimental patch targets original Waze 5.27.5.0.
+**Remove Car mode when Waze inactive on Android Auto** keeps the phone map and shared destinations on the phone while another app is visible on Android Auto. Shared destinations open on the display where the Waze map is already running. The patch also centers the landscape phone map horizontally and raises the vehicle arrow. This optional experimental patch targets original Waze 5.27.5.0 and 5.28.5.0.
