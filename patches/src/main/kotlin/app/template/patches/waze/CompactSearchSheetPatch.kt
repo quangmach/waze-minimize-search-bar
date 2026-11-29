@@ -25,6 +25,8 @@ private object InitialSheet : Fingerprint(definingClass = "Lcom/waze/main_screen
 private object InitialSheetNew : Fingerprint(definingClass = "Lcom/waze/main_screen/t/d;", name = "d")
 private object PredictionSheet : Fingerprint(definingClass = "Lcom/waze/main_screen/s/ak;", name = "invokeSuspend")
 private object PredictionSheetNew : Fingerprint(definingClass = "Lcom/waze/main_screen/t/am;", name = "invokeSuspend")
+private object Sheet528 : Fingerprint(definingClass = "Lcom/waze/ab/a/c/ad;", name = "l", parameters = listOf("Lg/d/e;"))
+private object Collector528 : Fingerprint(definingClass = "Lcom/waze/main_screen/t/u;", name = "<init>", parameters = listOf("Lkotlinx/coroutines/af;", "Lcom/waze/main_screen/t/ao;", "I"))
 
 @Suppress("unused")
 val compactSearchSheetPatch = patch(
@@ -37,7 +39,7 @@ val compactSearchSheetPatch = patch(
         appIconColor = 0x33CCFF, targets = listOf(AppTarget(version = "5.24.5.0")),
     ), Compatibility(
         name = "Waze", packageName = "com.waze", apkFileType = ApkFileType.APK,
-        appIconColor = 0x33CCFF, targets = listOf(AppTarget(version = "5.24.5.0", isExperimental = true), AppTarget(version = "5.27.5.0", isExperimental = true)),
+        appIconColor = 0x33CCFF, targets = listOf(AppTarget(version = "5.24.5.0", isExperimental = true), AppTarget(version = "5.27.5.0", isExperimental = true), AppTarget(version = "5.28.5.0", isExperimental = true)),
     ))
     extendWith("extensions/extension.mpe")
     execute {
@@ -48,8 +50,9 @@ val compactSearchSheetPatch = patch(
             }.map { it.index }
 
         val newProfile = TouchFlowNew.matchOrNull() != null
+        val profile528 = Sheet528.matchOrNull() != null
         val initial = if (newProfile) InitialSheetNew.method else InitialSheet.method
-        val state = if (newProfile) "Lcom/waze/ab/a/c/ag;" else "Lcom/waze/aa/a/c/ah;"
+        val state = if (profile528) "Lcom/waze/ab/a/c/af;" else if (newProfile) "Lcom/waze/ab/a/c/ag;" else "Lcom/waze/aa/a/c/ah;"
         val expandedInitial = initial.implementation!!.instructions.withIndex().single { (_, instruction) ->
             val field = (instruction as? ReferenceInstruction)?.reference as? FieldReference
             instruction.opcode == Opcode.SGET_OBJECT && field?.definingClass == state && field.name == "c"
@@ -57,8 +60,8 @@ val compactSearchSheetPatch = patch(
         val initialRegister = (expandedInitial.value as OneRegisterInstruction).registerA
         initial.replaceInstruction(expandedInitial.index, "sget-object v$initialRegister, $state->b:$state")
         val prediction = if (newProfile) PredictionSheetNew.method else PredictionSheet.method
-        val sheetState = if (newProfile) "Lcom/waze/ab/a/c/ae;" else "Lcom/waze/aa/a/c/af;"
-        val predictionCalls = indices(prediction, sheetState, "n")
+        val sheetState = if (profile528) "Lcom/waze/ab/a/c/ad;" else if (newProfile) "Lcom/waze/ab/a/c/ae;" else "Lcom/waze/aa/a/c/af;"
+        val predictionCalls = indices(prediction, sheetState, if (profile528) "o" else "n")
         check(predictionCalls.size == 1)
         prediction.replaceInstruction(predictionCalls.single(), "invoke-static {p1, v1}, $HELPER->predictionTransition(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;")
         val flow = if (newProfile) TouchFlowNew.method else TouchFlow.method
@@ -67,18 +70,18 @@ val compactSearchSheetPatch = patch(
         flow.replaceInstruction(flowCalls.single(), "invoke-virtual {v2}, Lcom/waze/ui/o/d;->g()Lkotlinx/coroutines/b/j;")
 
         val action = if (newProfile) MapActionNew.method else MapAction.method
-        val actions = indices(action, if (newProfile) "Lcom/waze/main_screen/ae;" else "Lcom/waze/main_screen/ab;", "i")
+        val actions = indices(action, if (profile528) "Lcom/waze/main_screen/af;" else if (newProfile) "Lcom/waze/main_screen/ae;" else "Lcom/waze/main_screen/ab;", "i")
         check(actions.size == 2)
         // First call is the map-touch coroutine; the other call retains normal behavior.
         action.replaceInstruction(actions.first(), "invoke-static {p1, v2}, $HELPER->toggle(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;")
 
-        val collector = if (newProfile) CollectorNew.method else Collector.method
+        val collector = if (profile528) Collector528.method else if (newProfile) CollectorNew.method else Collector.method
         val returns = collector.implementation!!.instructions.withIndex().filter { it.value.opcode == Opcode.RETURN_VOID }
         check(returns.size == 1)
         collector.addInstructions(returns.single().index, "invoke-static {p0}, $HELPER->register(Ljava/lang/Object;)V")
 
         val activity = Activity.method
-        val onCreate = indices(activity, if (newProfile) "Lcom/waze/br;" else "Lcom/waze/bv;", "onCreate")
+        val onCreate = indices(activity, if (profile528) "Lcom/waze/bq;" else if (newProfile) "Lcom/waze/br;" else "Lcom/waze/bv;", "onCreate")
         check(onCreate.size == 1)
         activity.addInstructions(onCreate.single() + 1, "invoke-static {p0}, $HELPER->install(Landroid/app/Activity;)V")
     }

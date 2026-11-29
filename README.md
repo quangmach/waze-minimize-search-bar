@@ -4,7 +4,7 @@ A Morphe patch for Waze Mod that starts with the search sheet collapsed to its s
 
 **Advanced Speedometer** is an experimental, optional patch. Long-press and drag the speedometer, or add a second finger while holding and pinch to resize it. The phone and secondary displays keep separate portrait and landscape placements. Double-tap the indicator to swap the large dial and the small speed limit sign. The patch remembers the chosen layout and shows the speed dial in its main position whenever Waze has no sign to display. On supported builds, the indicator stays visible while you pan the map.
 
-**Add navigation and alert widget** adds a **Waze Navigation & Alerts** home-screen widget for original Waze 5.27.5.0. The panel stays expanded, showing current speed, the posted maximum speed, up to four upcoming alerts with Waze icons, and the next maneuver on an active route or the current street if Waze knows it. It shows dashes for missing guidance or alerts and displays 0 while speed is unavailable. It shares the active Waze engine and stops an engine it started for itself when tracking ends and there is no independent Waze session. Upcoming warnings can be spoken through Waze’s audio when its guidance mode permits alerts.
+**Add navigation and alert widget** adds a **Waze Navigation & Alerts** home-screen widget for original Waze 5.27.5.0 and experimentally for 5.28.5.0. The panel stays expanded, showing current speed, the posted maximum speed, up to four upcoming alerts with Waze icons, and the next maneuver on an active route or the current street if Waze knows it. It shows dashes for missing guidance or alerts and displays 0 while speed is unavailable. It shares the active Waze engine and stops an engine it started for itself when tracking ends and there is no independent Waze session. Upcoming warnings can be spoken through Waze’s audio when its guidance mode permits alerts.
 
 Automatic trip tracking is on by default. Adding the widget asks for any missing permissions and then waits for a trip. For an existing widget that needs access, tap it and choose **Allow permissions**. You can turn off automatic tracking from the widget controls. Removing the last widget stops its tracking and releases a widget-started Waze engine after independent Waze sessions end.
 
@@ -18,7 +18,9 @@ In Morphe Manager, open **Sources**, add a source, and enter:
 
 `https://github.com/quangmach/waze-minimize-search-bar`
 
-Select the **Waze Minimize Search Bar** patch. Supported builds are Waze Mod `com.chisadin.wazemod` 5.24.5.0 and original Waze `com.waze` 5.24.5.0 and 5.27.5.0. Original Waze support is experimental. Other versions may require a new profile.
+Select the **Waze Minimize Search Bar** patch. Supported builds are Waze Mod `com.chisadin.wazemod` 5.24.5.0 and original Waze `com.waze` 5.24.5.0, 5.27.5.0 and 5.28.5.0. Original Waze support is experimental. Other versions may require a new profile.
+
+Waze 5.28.5.0 patch application has been checked, but the search, speedometer and widget behavior has not yet been tested on that version on a device. The Android Auto phone-map patch does not yet support 5.28.5.0.
 
 The bundle was applied to all three target APKs and its resulting bytecode was inspected. The tap, timeout and touch behavior have not yet been tested on a phone. Re-signing with a different key may require uninstalling an existing installation and can remove its data.
 
