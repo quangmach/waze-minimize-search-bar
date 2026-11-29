@@ -35,8 +35,7 @@ final class NavigationWidgetPanel {
         int guidanceWidth = Math.round(width * .4f);
         int speedWidth = Math.round(width * (270f / 700f));
         int speedEnd = guidanceWidth + speedWidth;
-        // The transparent inset prevents launcher clipping from flattening the corners.
-        panel.outlinedBox(2, 5, width - 2, HEIGHT - 5, 46, 0xbf0e0e14, 0xff364258);
+        panel.outlinedBox(0, 5, width, HEIGHT - 5, 46, 0xbf0e0e14, 0xff364258);
         panel.box(guidanceWidth - 1, 47, guidanceWidth + 1, 123, 0, 0x80ffffff);
         panel.box(speedEnd - 1, 47, speedEnd + 1, 123, 0, 0x80ffffff);
         panel.maneuver(turn, exit, distance, street, guidanceWidth);
