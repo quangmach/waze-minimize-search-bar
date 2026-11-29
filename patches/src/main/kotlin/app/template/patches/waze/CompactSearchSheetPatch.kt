@@ -23,6 +23,8 @@ private object MapActionNew : Fingerprint(definingClass = "Lcom/waze/main_screen
 private object CollectorNew : Fingerprint(definingClass = "Lcom/waze/main_screen/t/u;", name = "<init>", parameters = listOf("Lkotlinx/coroutines/ae;", "Lcom/waze/main_screen/t/ao;", "I"))
 private object InitialSheet : Fingerprint(definingClass = "Lcom/waze/main_screen/s/ap;", name = "b")
 private object InitialSheetNew : Fingerprint(definingClass = "Lcom/waze/main_screen/t/d;", name = "d")
+private object PredictionSheet : Fingerprint(definingClass = "Lcom/waze/main_screen/s/ak;", name = "invokeSuspend")
+private object PredictionSheetNew : Fingerprint(definingClass = "Lcom/waze/main_screen/t/am;", name = "invokeSuspend")
 
 @Suppress("unused")
 val compactSearchSheetPatch = patch(
@@ -54,6 +56,11 @@ val compactSearchSheetPatch = patch(
         }
         val initialRegister = (expandedInitial.value as OneRegisterInstruction).registerA
         initial.replaceInstruction(expandedInitial.index, "sget-object v$initialRegister, $state->b:$state")
+        val prediction = if (newProfile) PredictionSheetNew.method else PredictionSheet.method
+        val sheetState = if (newProfile) "Lcom/waze/ab/a/c/ae;" else "Lcom/waze/aa/a/c/af;"
+        val predictionCalls = indices(prediction, sheetState, "n")
+        check(predictionCalls.size == 1)
+        prediction.replaceInstruction(predictionCalls.single(), "invoke-static {p1, v1}, $HELPER->predictionTransition(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;")
         val flow = if (newProfile) TouchFlowNew.method else TouchFlow.method
         val flowCalls = indices(flow, "Lcom/waze/ui/o/d;", "h")
         check(flowCalls.size == 1)
