@@ -169,8 +169,6 @@ public final class NavigationWidget extends SpeedWidget {
         int layout = context.getResources().getIdentifier("qm_navigation_widget", "layout", context.getPackageName());
         int container = context.getResources().getIdentifier("qm_navigation_display", "id", context.getPackageName());
         if (layout == 0 || container == 0) return;
-        android.graphics.Bitmap bitmap = NavigationWidgetPanel.draw(context, turn, exit, distance, street,
-                speed, units, limit, usSign, selected);
         StringBuilder description = new StringBuilder();
         if (turn > 0) description.append(NavigationWidgetPanel.direction(turn)).append(' ')
                 .append(distance).append(' ').append(street).append(". ");
@@ -179,6 +177,13 @@ public final class NavigationWidget extends SpeedWidget {
         for (Alert alert : selected) description.append(". ").append(alert.title).append(' ').append(formatDistance(alert.meters, units));
         if (!status.isEmpty()) description.append(". ").append(status);
         for (int id : ids) {
+            android.os.Bundle options = manager.getAppWidgetOptions(id);
+            int width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+            int height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0);
+            int bitmapWidth = width > 0 && height > 0
+                    ? Math.max(450, Math.min(1800, Math.round(170f * width / height))) : 700;
+            android.graphics.Bitmap bitmap = NavigationWidgetPanel.draw(context, turn, exit, distance, street,
+                    speed, units, limit, usSign, selected, bitmapWidth);
             RemoteViews view = new RemoteViews(context.getPackageName(), layout);
             view.setImageViewBitmap(container, bitmap);
             view.setContentDescription(container, description);
