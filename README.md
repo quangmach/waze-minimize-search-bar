@@ -1,12 +1,12 @@
 # QM Patches
 
-A Morphe patch for Waze Mod that hides the search sheet when you tap the map, and brings it back when you tap the map again. The original sheet height is retained; swipe up to use search. The sheet also hides after 10 seconds without interaction.
+A Morphe patch for Waze Mod that starts with the search sheet collapsed to its search bar. Tap the map to hide or reveal the search bar and swipe up to use search. The sheet also hides after 10 seconds without interaction.
 
 **Advanced Speedometer** is an experimental, optional patch. Long-press and drag the speedometer, or add a second finger while holding and pinch to resize it. The phone and secondary displays keep separate portrait and landscape placements. Double-tap the indicator to swap the large dial and the small speed limit sign. The patch remembers the chosen layout and shows the speed dial in its main position whenever Waze has no sign to display. On supported builds, the indicator stays visible while you pan the map.
 
 **Add navigation and alert widget** adds a **Waze Navigation & Alerts** home-screen widget for original Waze 5.27.5.0. The panel stays expanded, showing current speed, the posted maximum speed, up to four upcoming alerts with Waze icons, and the next maneuver on an active route or the current street if Waze knows it. It shows dashes for missing guidance or alerts and displays 0 while speed is unavailable. It shares the active Waze engine and stops an engine it started for itself when tracking ends and there is no independent Waze session. Upcoming warnings can be spoken through Waze’s audio when its guidance mode permits alerts.
 
-Automatic trip tracking is on by default. Adding the widget asks for any missing permissions and then waits for a trip. For an existing widget that needs access, tap it and choose **Allow permissions**. You can turn off automatic tracking from the widget controls.
+Automatic trip tracking is on by default. Adding the widget asks for any missing permissions and then waits for a trip. For an existing widget that needs access, tap it and choose **Allow permissions**. You can turn off automatic tracking from the widget controls. Removing the last widget stops its tracking and releases a widget-started Waze engine after independent Waze sessions end.
 
 An Android Auto projection session or a paired Bluetooth device that reports Car Audio or a Bluetooth LE motorized-vehicle type can start tracking. Android Auto's event is available while Waze's process is running. If Android has stopped that process or blocks a background start, Bluetooth and Google Play services' **In vehicle** detection can still start tracking. A Bluetooth disconnection has a 15-second grace period. Automatic trips continue when the phone is asleep or locked. The screen-off rule for manual tracking follows Android's device-wide sleep state.
 

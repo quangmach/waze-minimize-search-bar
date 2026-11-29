@@ -10,6 +10,8 @@ import app.morphe.patcher.patch.patch
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 
 private const val HELPER = "Lapp/template/extension/extension/SearchSheet;"
 private object TouchFlow : Fingerprint(definingClass = "Lcom/waze/main_screen/s/u;", name = "invokeSuspend")
@@ -19,6 +21,8 @@ private object Activity : Fingerprint(definingClass = "Lcom/waze/FreeMapAppActiv
 private object TouchFlowNew : Fingerprint(definingClass = "Lcom/waze/main_screen/t/v;", name = "invokeSuspend")
 private object MapActionNew : Fingerprint(definingClass = "Lcom/waze/main_screen/t/t;", name = "invokeSuspend")
 private object CollectorNew : Fingerprint(definingClass = "Lcom/waze/main_screen/t/u;", name = "<init>", parameters = listOf("Lkotlinx/coroutines/ae;", "Lcom/waze/main_screen/t/ao;", "I"))
+private object InitialSheet : Fingerprint(definingClass = "Lcom/waze/main_screen/s/ap;", name = "b")
+private object InitialSheetNew : Fingerprint(definingClass = "Lcom/waze/main_screen/t/d;", name = "d")
 
 @Suppress("unused")
 val compactSearchSheetPatch = patch(
@@ -42,6 +46,14 @@ val compactSearchSheetPatch = patch(
             }.map { it.index }
 
         val newProfile = TouchFlowNew.matchOrNull() != null
+        val initial = if (newProfile) InitialSheetNew.method else InitialSheet.method
+        val state = if (newProfile) "Lcom/waze/ab/a/c/ag;" else "Lcom/waze/aa/a/c/ah;"
+        val expandedInitial = initial.implementation!!.instructions.withIndex().single { (_, instruction) ->
+            val field = (instruction as? ReferenceInstruction)?.reference as? FieldReference
+            instruction.opcode == Opcode.SGET_OBJECT && field?.definingClass == state && field.name == "c"
+        }
+        val initialRegister = (expandedInitial.value as OneRegisterInstruction).registerA
+        initial.replaceInstruction(expandedInitial.index, "sget-object v$initialRegister, $state->b:$state")
         val flow = if (newProfile) TouchFlowNew.method else TouchFlow.method
         val flowCalls = indices(flow, "Lcom/waze/ui/o/d;", "h")
         check(flowCalls.size == 1)
